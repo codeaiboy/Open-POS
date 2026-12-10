@@ -1,5 +1,6 @@
 package com.example.oldschoolpos
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -20,6 +21,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.OutputStream
 
+/**
+ * Main activity hosting the Old School POS WebView interface.
+ * Configures WebView settings, handles back gestures, and interfaces with Android native print & storage services.
+ */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
@@ -55,6 +60,7 @@ class MainActivity : AppCompatActivity() {
             pendingSaveContent = null
         }
 
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -88,7 +94,7 @@ class MainActivity : AppCompatActivity() {
             override fun onShowFileChooser(
                 webView: WebView?,
                 filePathCallback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?
+                fileChooserParams: FileChooserParams?,
             ): Boolean {
                 this@MainActivity.filePathCallback?.onReceiveValue(null)
                 this@MainActivity.filePathCallback = filePathCallback
@@ -108,16 +114,19 @@ class MainActivity : AppCompatActivity() {
 
         webView.addJavascriptInterface(AndroidHostInterface(), "AndroidHost")
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+        onBackPressedDispatcher.addCallback(
+            owner = this,
+            onBackPressedCallback = object : OnBackPressedCallback(enabled = true) {
+                override fun handleOnBackPressed() {
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
                 }
             }
-        })
+        )
 
         webView.loadUrl("file:///android_asset/index.html")
     }
@@ -138,7 +147,7 @@ class MainActivity : AppCompatActivity() {
         pendingSaveContent = content
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
-            type = if (mimeType.isNotBlank()) mimeType else "*/*"
+            type = mimeType.ifBlank { "*/*" }
             putExtra(Intent.EXTRA_TITLE, filename)
         }
         try {
