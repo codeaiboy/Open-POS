@@ -653,7 +653,7 @@
 
   function deleteProduct(id) {
     if (!confirm('Delete this product from the catalog?')) return;
-    const index = db.products.findIndex(x => String(x.id) === String(id)); if (index < 0) return;
+    const index = db.products.findIndex(x ⇒ String(x.id) === String(id)); if (index < 0) return;
     const removed = db.products.splice(index, 1)[0];
     cart = cart.filter(x => String(x.id) !== String(id));
     save(); renderAll(); setProductStatus('Deleted "' + removed.name + '".');
