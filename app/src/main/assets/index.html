@@ -23,6 +23,7 @@
       --radius: 8px;
     }
     *{box-sizing:border-box}
+    html,body{max-width:100%;overflow-x:hidden}
     body{margin:0;background:var(--bg);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
 
     header{
@@ -113,7 +114,7 @@
     .product span.price{color:var(--success);font-weight:700;font-size:14px}
     .product:disabled{opacity:.5;background:#f8fafc;cursor:not-allowed}
 
-    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px;min-width:0}
     input,select{
       min-width:0;
       width:100%;
@@ -132,6 +133,9 @@
     th,td{padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
     th{background:#f8fafc;font-weight:700;color:#475569;text-transform:uppercase;font-size:11px;letter-spacing:.5px}
     td.num,th.num{text-align:right}
+    #inventory,#historyList,#topSellers{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #inventory td,#inventory th,#historyList td,#historyList th,#topSellers td,#topSellers th{white-space:nowrap}
+    .panel{min-width:0}
     tr:hover{background:#f8fafc}
 
     .cartline{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed #cbd5e1}
