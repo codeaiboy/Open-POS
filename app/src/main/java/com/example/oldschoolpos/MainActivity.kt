@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.view.View
+import android.widget.Toast
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -52,7 +53,9 @@ class MainActivity : AppCompatActivity() {
                             contentResolver.openOutputStream(uri)?.use { outputStream: OutputStream ->
                                 outputStream.write(content.toByteArray(Charsets.UTF_8))
                             }
+                            Toast.makeText(this, "File saved", Toast.LENGTH_SHORT).show()
                         } catch (_: Exception) {
+                            Toast.makeText(this, "Could not save the file", Toast.LENGTH_LONG).show()
                         }
                     }
                 }
@@ -78,8 +81,8 @@ class MainActivity : AppCompatActivity() {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            allowFileAccess = true
-            allowContentAccess = true
+            allowFileAccess = false
+            allowContentAccess = false
             useWideViewPort = true
             loadWithOverviewMode = true
             setSupportZoom(false)
@@ -143,7 +146,7 @@ class MainActivity : AppCompatActivity() {
         printWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
     }
 
-    private fun saveFile(content: String, filename: String, mimeType: String) {
+    private fun writeFile(content: String, filename: String, mimeType: String) {
         pendingSaveContent = content
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -167,14 +170,14 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun saveBackup(jsonContent: String, filename: String) {
             runOnUiThread {
-                saveFile(jsonContent, filename, "application/json")
+                writeFile(jsonContent, filename, "application/json")
             }
         }
 
         @JavascriptInterface
         fun saveFile(content: String, filename: String, mimeType: String) {
             runOnUiThread {
-                saveFile(content, filename, mimeType)
+                writeFile(content, filename, mimeType)
             }
         }
     }
